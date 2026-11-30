@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Info, Keyboard, LifeBuoy, PhoneOff, RotateCcw, Sparkles } from "lucide-react";
+import { Keyboard, PhoneOff, RotateCcw, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ConversationTimeline } from "@/components/conversation/Conversation";
 import { SessionSummary } from "@/components/conversation/SessionSummary";
@@ -7,7 +7,8 @@ import { TranscriptEditor } from "@/components/conversation/TranscriptEditor";
 import { Banner } from "@/components/feedback/Banner";
 import { SafetySheet } from "@/components/feedback/SafetySheet";
 import { AppButton } from "@/components/foundations/AppButton";
-import { BrandLogo, BrandMark } from "@/components/foundations/BrandLogo";
+import { BrandMark } from "@/components/foundations/BrandLogo";
+import { CompanionHeader } from "@/components/voice/CompanionHeader";
 import { VoiceStage } from "@/components/voice/VoiceStage";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -42,25 +43,14 @@ function Index() {
   }, [c.turns]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <header className="flex h-16 items-center justify-between gap-3 px-5 sm:px-8 lg:px-12">
-        <button type="button" onClick={c.reset} aria-label="Better Parent, start over" className="rounded-md">
-          <BrandLogo />
-        </button>
-        <div className="flex items-center gap-1 sm:gap-2">
-          {c.demoMode ? (
-            <span className="hidden rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand sm:inline">Demo — sample replies</span>
-          ) : c.liveAvailable ? (
-            <span className="hidden rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success sm:inline">Live AI</span>
-          ) : null}
-          <AppButton variant="ghost" size="sm" onClick={() => setSafetyOpen(true)} className="text-destructive">
-            <LifeBuoy /> <span className="hidden sm:inline">Need urgent help?</span><span className="sm:hidden">Help</span>
-          </AppButton>
-          <AppButton variant="icon" size="icon" aria-label="About and settings" onClick={() => setInfoOpen(true)}>
-            <Info />
-          </AppButton>
-        </div>
-      </header>
+    <div className="flex min-h-dvh flex-col bg-calm">
+      <CompanionHeader
+        status={headerStatus(c.phase, c.turns.length)}
+        badge={c.demoMode ? "Demo" : null}
+        {...(inConversation ? { onBack: c.reset } : {})}
+        onHelp={() => setSafetyOpen(true)}
+        onInfo={() => setInfoOpen(true)}
+      />
 
       {!c.online ? (
         <div className="px-5 sm:px-8 lg:px-12">
@@ -127,38 +117,37 @@ function ErrorArea({ c }: { c: C }) {
   );
 }
 
+function headerStatus(phase: string, turns: number) {
+  if (phase === "recording") return "Listening…";
+  if (phase === "transcribing" || phase === "processing") return "Responding…";
+  if (phase === "speaking") return "Speaking…";
+  return turns ? "Here with you" : "Hi there";
+}
+
 function HomeView({ c }: { c: C }) {
   return (
-    <div className="mx-auto grid w-full max-w-[1200px] flex-1 items-center gap-10 px-5 pb-10 pt-4 sm:px-8 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:px-12">
-      <section className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-secondary">For parents of little ones, 2–5</p>
-        <h1 className="text-display max-w-[14ch]">Your Calm Companion for Stormy Moments</h1>
-        <p className="text-body-lg max-w-[42ch]">
-          Tell me what's happening, out loud. I'll help you feel steadier first, then give you kind words you can say to your child.
-        </p>
-        <div className="hidden flex-wrap gap-2 lg:flex">
-          {DEMO_SCENARIOS.slice(0, 3).map((s) => (
-            <button key={s.id} type="button" onClick={() => void c.send(s.prompt)} className="rounded-full border border-border-strong bg-card/70 px-4 py-2 text-sm font-semibold text-brand hover:bg-card">
-              “{s.prompt}”
+    <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col items-center px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 text-center sm:pt-16">
+      <section className="flex flex-1 flex-col items-center justify-center gap-6">
+        <VoiceStage c={c} size="md" variant="home" />
+        <div className="w-full"><ErrorArea c={c} /></div>
+        {c.phase === "idle" ? (
+          <div className="flex flex-col items-center gap-4">
+            <button type="button" onClick={c.startTyping} className="inline-flex items-center gap-2 text-sm font-bold text-brand underline-offset-4 hover:underline">
+              <Keyboard className="size-4" /> Type instead
             </button>
-          ))}
-        </div>
+            <div className="flex flex-wrap justify-center gap-2" aria-label="Example moments">
+              {DEMO_SCENARIOS.slice(0, 2).map((s) => (
+                <button key={s.id} type="button" onClick={() => void c.send(s.prompt)} className="rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-[13px] text-body hover:bg-card">
+                  {s.prompt}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </section>
-      <section className="flex flex-col items-center gap-6">
-        <VoiceStage c={c} size="hero" />
-        <div className="w-full max-w-md"><ErrorArea c={c} /></div>
-        <AppButton variant="tertiary" onClick={c.startTyping}><Keyboard /> Type instead</AppButton>
-        <div className="flex flex-wrap justify-center gap-2 lg:hidden">
-          {DEMO_SCENARIOS.slice(0, 2).map((s) => (
-            <button key={s.id} type="button" onClick={() => void c.send(s.prompt)} className="rounded-full border border-border-strong bg-card/70 px-3 py-1.5 text-sm font-semibold text-brand">
-              Try: “{s.prompt}”
-            </button>
-          ))}
-        </div>
-        <p className="max-w-sm text-center text-xs text-muted-foreground">
-          Your voice is only used to understand you and isn't stored. Supportive guidance — not medical or psychological care.
-        </p>
-      </section>
+      <p className="mt-8 max-w-[38ch] text-[11px] leading-relaxed text-muted-foreground">
+        Your voice is only used to understand you and isn't stored. Supportive guidance — not medical or psychological care.
+      </p>
     </div>
   );
 }

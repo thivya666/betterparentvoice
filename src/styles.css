@@ -74,6 +74,7 @@
   --shadow-1: 0 2px 8px oklch(0.27 0.11 318 / 6%);
   --shadow-2: 0 12px 32px oklch(0.27 0.11 318 / 12%);
   --shadow-orb: 0 18px 50px -10px oklch(0.68 0.17 24 / 55%);
+  --shadow-pearl: 0 30px 60px -18px oklch(0.27 0.11 318 / 22%), 0 8px 18px -8px oklch(0.66 0.18 24 / 18%), inset 0 2px 0 oklch(1 0 0 / 90%);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -160,6 +161,12 @@
 @utility text-body-lg {
   font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
   line-height: 1.55;
+}
+@utility bg-calm {
+  background: linear-gradient(180deg, var(--blush-50) 0%, var(--blush-100) 45%, oklch(0.93 0.035 8) 100%);
+}
+@utility bg-pearl {
+  background: radial-gradient(circle at 50% 30%, oklch(1 0 0) 0%, oklch(0.975 0.012 10) 70%, oklch(0.95 0.02 8) 100%);
 }
 @utility orb-glow {
   background: radial-gradient(circle, oklch(0.9 0.045 8 / 90%) 0%, oklch(0.95 0.025 8 / 0%) 70%);

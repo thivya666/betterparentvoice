@@ -33,7 +33,8 @@ export function stateCopy(c: C): string {
 }
 
 /** The orb, waveform, timer and playback controls. */
-export function VoiceStage({ c, size }: { c: C; size: "hero" | "lg" | "md" }) {
+export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "md"; variant?: "home" }) {
+  const home = variant === "home";
   const recording = c.phase === "recording";
   const orbState = !c.voiceSupported
     ? "disabled"
@@ -47,9 +48,10 @@ export function VoiceStage({ c, size }: { c: C; size: "hero" | "lg" | "md" }) {
   const startedThisPress = useRef(false);
 
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className={home ? "flex flex-col items-center gap-9" : "flex flex-col items-center gap-6"}>
       <VoiceOrb
-        size={size}
+        size={home ? "md" : size}
+        pearl={home}
         state={orbState}
         levelRef={c.levelRef}
         label={recording ? "Stop recording and send" : c.phase === "speaking" ? "Interrupt and speak" : "Hold to talk, or press to start recording"}
@@ -68,7 +70,10 @@ export function VoiceStage({ c, size }: { c: C; size: "hero" | "lg" | "md" }) {
         }}
       />
       <div className="flex min-h-24 flex-col items-center gap-2 text-center">
-        <p className="font-display text-xl font-semibold text-foreground" aria-live="polite">{stateCopy(c)}</p>
+        <p className={home ? "font-display text-[1.75rem] font-bold tracking-[-0.01em] text-foreground" : "font-display text-xl font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Tap and Speak" : stateCopy(c)}</p>
+        {home && c.phase === "idle" ? (
+          <p className="max-w-[30ch] text-base leading-relaxed text-muted-foreground">I'm here for you. Tell me what's happening, and I'll help you respond with calm and compassion.</p>
+        ) : null}
         {recording ? (
           <>
             <Waveform levelRef={c.levelRef} active />

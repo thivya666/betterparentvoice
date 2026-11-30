@@ -14,6 +14,7 @@ export function VoiceOrb({
   onPressEnd,
   levelRef,
   label,
+  pearl = false,
 }: {
   state: OrbState;
   size?: "hero" | "lg" | "md";
@@ -21,6 +22,7 @@ export function VoiceOrb({
   onPressEnd: (wasHold: boolean) => void;
   levelRef?: RefObject<number>;
   label: string;
+  pearl?: boolean;
 }) {
   const downAt = useRef(0);
   const pressing = useRef(false);
@@ -41,9 +43,9 @@ export function VoiceOrb({
     onPressEnd(Date.now() - downAt.current > 450);
   };
 
-  return (
+  const core = (
     <div className="relative grid place-items-center">
-      <div className={cn("orb-glow pointer-events-none absolute -inset-16 rounded-full", state === "rest" && "animate-breathe")} />
+      {pearl ? null : <div className={cn("orb-glow pointer-events-none absolute -inset-16 rounded-full", state === "rest" && "animate-breathe")} />}
       {state === "speaking" ? (
         <>
           <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/40" />
@@ -76,6 +78,16 @@ export function VoiceOrb({
       >
         {state === "recording" ? <Square className={cn(icon, "fill-current")} aria-hidden /> : <Mic className={icon} aria-hidden />}
       </button>
+    </div>
+  );
+  if (!pearl) return core;
+  return (
+    <div className="relative grid place-items-center">
+    <div className="orb-glow pointer-events-none absolute -inset-20 rounded-full" />
+    <div className={cn("relative grid size-[208px] place-items-center rounded-full bg-pearl shadow-pearl transition-opacity duration-300 sm:size-[232px]", disabled && "opacity-80")}>
+      {state === "rest" ? <span className="animate-breathe pointer-events-none absolute -inset-3 rounded-full border border-card/80" /> : null}
+      {core}
+    </div>
     </div>
   );
 }
