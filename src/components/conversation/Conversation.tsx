@@ -1,5 +1,6 @@
 import { Check, Copy, LifeBuoy, Volume2 } from "lucide-react";
 import { useState } from "react";
+import { revealReply } from "@/lib/companion/reveal";
 import type { Reply, Turn } from "@/lib/companion/types";
 import { cn } from "@/lib/utils";
 
@@ -33,8 +34,11 @@ export function SuggestedPhrase({ text, onPlay }: { text: string; onPlay?: (t: s
 
 const LABEL = "text-[12px] font-bold uppercase tracking-[0.1em] text-muted-foreground";
 
-export function AIResponse({ reply, demo, compact, onPlayPhrase, onChip, onOpenSafety }: { reply: Reply; demo: boolean; compact?: boolean; onPlayPhrase?: (t: string) => void; onChip?: (t: string) => void; onOpenSafety?: () => void }) {
+export function AIResponse({ reply: full, demo, compact, reveal, onPlayPhrase, onChip, onOpenSafety }: { reply: Reply; demo: boolean; compact?: boolean; reveal?: number; onPlayPhrase?: (t: string) => void; onChip?: (t: string) => void; onOpenSafety?: () => void }) {
   const [expanded, setExpanded] = useState(false);
+  const revealing = reveal !== undefined && reveal < 1;
+  const reply = revealing ? revealReply(full, reveal) : full;
+  const question = reply.clarifyingQuestion ?? reply.followUp;
   const short = compact && !expanded;
   return (
     <article className="flex flex-col gap-4" aria-label="Better Parent's reply">
@@ -68,8 +72,8 @@ export function AIResponse({ reply, demo, compact, onPlayPhrase, onChip, onOpenS
           ) : null}
         </section>
       ) : null}
-      {!short ? <p className="text-[15px] font-semibold text-brand">{reply.clarifyingQuestion ?? reply.followUp}</p> : null}
-      {compact ? (
+      {!short && question ? <p className="text-[15px] font-semibold text-brand">{question}</p> : null}
+      {compact && !revealing ? (
         <button type="button" onClick={() => setExpanded((e) => !e)} className="self-start text-sm font-bold text-brand underline-offset-4 hover:underline">
           {expanded ? "Show less" : "Show more"}
         </button>
@@ -110,7 +114,11 @@ export function ConversationTimeline({
   onPlayPhrase,
   onChip,
   onOpenSafety,
+  revealId,
+  revealProgress,
 }: {
+  revealId?: string | null;
+  revealProgress?: number;
   turns: Turn[];
   pending: boolean;
   slow: boolean;
@@ -133,6 +141,7 @@ export function ConversationTimeline({
               reply={t.reply}
               demo={t.demo}
               compact={t.id !== lastCompanion}
+              {...(t.id === revealId && revealProgress !== undefined ? { reveal: revealProgress } : {})}
               {...(onPlayPhrase ? { onPlayPhrase } : {})}
               {...(t.id === lastCompanion && onChip ? { onChip } : {})}
               {...(onOpenSafety ? { onOpenSafety } : {})}
@@ -140,7 +149,7 @@ export function ConversationTimeline({
           </li>
         ),
       )}
-      {pending ? (
+      {pending || (revealId && (revealProgress ?? 0) === 0) ? (
         <li>
           <ProcessingIndicator slow={slow} />
         </li>

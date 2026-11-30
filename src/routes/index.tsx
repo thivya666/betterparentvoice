@@ -233,6 +233,8 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
           onPlayPhrase={c.playPhrase}
           onChip={(t) => void c.send(t)}
           onOpenSafety={onSafety}
+          revealId={c.revealId}
+          revealProgress={c.revealProgress}
         />
         {c.atTurnLimit && !completed ? (
           <Banner tone="info" title="We've covered a lot together.">Would you like to wrap up and see a short summary?

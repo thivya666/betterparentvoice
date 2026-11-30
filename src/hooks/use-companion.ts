@@ -59,9 +59,19 @@ export function useCompanion() {
   const demoIndex = useRef(0);
   const pendingSend = useRef<string | null>(null);
   const sendToken = useRef(0);
+  /** The newest reply, revealed in step with its voice; null once fully shown. */
+  const [revealId, setRevealId] = useState<string | null>(null);
+  const revealStarted = useRef(false);
 
   const recorder = useRecorder();
   const player = usePlayer(() => dispatch({ type: "PLAYBACK_DONE" }));
+
+  // Finished, stopped or interrupted speech always leaves the whole reply visible.
+  useEffect(() => {
+    if (!revealId) return;
+    if (player.state !== "idle") revealStarted.current = true;
+    else if (revealStarted.current) setRevealId(null);
+  }, [player.state, revealId]);
 
   useEffect(() => {
     setVoiceSupported(isRecordingSupported());
@@ -105,11 +115,15 @@ export function useCompanion() {
   const speak = useCallback(
     async (text: string, demo: boolean) => {
       if (demo) {
-        if (!player.playBrowserVoice(text)) dispatch({ type: "FAIL" });
+        if (!player.playBrowserVoice(text)) {
+          setRevealId(null);
+          dispatch({ type: "FAIL" });
+        }
         return;
       }
       const ok = await player.playAudio(() => speakText({ data: { text: text.slice(0, 2000) } }));
       if (!ok) {
+        setRevealId(null);
         setError(err("voice"));
         dispatch({ type: "FAIL" });
       }
@@ -136,7 +150,10 @@ export function useCompanion() {
         const reply = demo ? demoReply(text) : await respondToParent({ data: { history: prior, message: text } });
         if (demo) await new Promise((r) => setTimeout(r, 900));
         if (token !== sendToken.current) return;
-        setTurns((t) => [...t, { id: nid(), role: "companion", reply, demo }]);
+        const id = nid();
+        revealStarted.current = false;
+        setRevealId(id);
+        setTurns((t) => [...t, { id, role: "companion", reply, demo }]);
         setLastReply(reply);
         setError(null);
         dispatch({ type: "REPLIED", speak: true });
@@ -331,6 +348,8 @@ export function useCompanion() {
   const parentTurns = turns.filter((t) => t.role === "parent").length;
 
   return {
+    revealId,
+    revealProgress: player.progress,
     phase,
     turns,
     draft,

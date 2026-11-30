@@ -8,6 +8,9 @@ export type PlayerState = "idle" | "loading" | "playing" | "paused";
  */
 export function usePlayer(onEnded: () => void) {
   const [state, setState] = useState<PlayerState>("idle");
+  /** How far through the current speech we are (0–1), from real audio time or speech-boundary events. */
+  const [progress, setProgress] = useState(0);
+  const rafRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
   const tokenRef = useRef(0);
@@ -24,8 +27,14 @@ export function usePlayer(onEnded: () => void) {
     urlRef.current = null;
   };
 
+  const stopLoop = () => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+  };
+
   const stop = useCallback(() => {
     tokenRef.current++;
+    stopLoop();
     releaseAudio();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setState("idle");
@@ -35,6 +44,8 @@ export function usePlayer(onEnded: () => void) {
 
   const finish = (token: number) => {
     if (token !== tokenRef.current) return;
+    stopLoop();
+    setProgress(1);
     setState("idle");
     endedRef.current();
   };
@@ -45,6 +56,7 @@ export function usePlayer(onEnded: () => void) {
       stop();
       const token = tokenRef.current;
       setState("loading");
+      setProgress(0);
       try {
         const { audio, mimeType } = await load();
         if (token !== tokenRef.current) return true;
@@ -56,6 +68,13 @@ export function usePlayer(onEnded: () => void) {
         el.onended = () => finish(token);
         await el.play();
         setState("playing");
+        const tick = () => {
+          if (token !== tokenRef.current) return;
+          const d = el.duration;
+          if (Number.isFinite(d) && d > 0) setProgress(Math.min(1, Math.round((el.currentTime / d) * 200) / 200));
+          rafRef.current = requestAnimationFrame(tick);
+        };
+        rafRef.current = requestAnimationFrame(tick);
         return true;
       } catch {
         if (token === tokenRef.current) setState("idle");
@@ -76,6 +95,17 @@ export function usePlayer(onEnded: () => void) {
       const voices = window.speechSynthesis.getVoices();
       const v = voices.find((x) => /en-(IN|GB)/.test(x.lang) && /female|samantha|veena|serena|google/i.test(x.name)) ?? voices.find((x) => x.lang.startsWith("en"));
       if (v) u.voice = v;
+      setProgress(0);
+      let sawBoundary = false;
+      u.onboundary = (e) => {
+        if (token !== tokenRef.current) return;
+        sawBoundary = true;
+        setProgress(Math.min(1, (e.charIndex + (e.charLength || 0)) / text.length));
+      };
+      // Some voices never report word boundaries; show the full text rather than nothing.
+      window.setTimeout(() => {
+        if (token === tokenRef.current && !sawBoundary) setProgress(1);
+      }, 1500);
       u.onend = () => finish(token);
       u.onerror = () => finish(token);
       window.speechSynthesis.speak(u);
@@ -97,5 +127,5 @@ export function usePlayer(onEnded: () => void) {
     setState("playing");
   }, []);
 
-  return { state, playAudio, playBrowserVoice, pause, resume, stop };
+  return { state, progress, playAudio, playBrowserVoice, pause, resume, stop };
 }
