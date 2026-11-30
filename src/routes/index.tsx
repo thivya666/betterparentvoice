@@ -137,7 +137,6 @@ function HomeView({ c, onStart }: { c: C; onStart: () => void }) {
     <div className="mx-auto flex w-full max-w-[480px] min-h-0 flex-1 flex-col items-center px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[clamp(0.5rem,3dvh,2rem)] text-center">
       <section className={`animate-rise-in flex min-h-0 w-full flex-1 flex-col items-center gap-[clamp(0.75rem,2.5dvh,1.5rem)] ${active ? "justify-start pt-[clamp(0.5rem,4dvh,2.5rem)]" : "justify-center"}`}>
         <VoiceStage c={c} size="md" variant="home" onStart={onStart} />
-        {active ? <LiveTranscriptSlot /> : null}
         <div className="w-full"><ErrorArea c={c} /></div>
         {c.phase === "idle" ? (
           <div className="flex flex-col items-center gap-3">
@@ -154,16 +153,6 @@ function HomeView({ c, onStart }: { c: C; onStart: () => void }) {
   );
 }
 
-function LiveTranscriptSlot() {
-  return (
-    <div className="w-full rounded-3xl bg-card/70 px-4 py-3 text-left shadow-1 backdrop-blur-sm" aria-live="polite">
-      <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Your words</p>
-      <p className="pt-1 text-[15px] leading-relaxed text-body">
-        Speak freely. Your words will appear here to check before I reply.
-      </p>
-    </div>
-  );
-}
 
 function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void; onStart: () => void }) {
   const endRef = useRef<HTMLDivElement>(null);
@@ -176,7 +165,7 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [c.turns.length, c.phase, lastTurn]);
   const completed = c.phase === "completed";
-  const editing = c.phase === "transcript_ready" || c.phase === "typing";
+  const editing = c.phase === "typing" || (c.phase === "transcript_ready" && !c.autoSend);
 
   if (editing && c.turns.length === 0) {
     return (

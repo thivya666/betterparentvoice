@@ -65,7 +65,7 @@ export function useCompanion() {
   useEffect(() => {
     setVoiceSupported(isRecordingSupported());
     setOnline(navigator.onLine);
-    setAutoSendState(localStorage.getItem("bp:autoSend") !== "0");
+    setAutoSendState(true);
     try {
       const s = localStorage.getItem("bp:lastSummary");
       if (s) setSummary(null);
