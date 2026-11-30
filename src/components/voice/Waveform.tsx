@@ -28,7 +28,7 @@ export function Waveform({ levelRef, active, className }: { levelRef: RefObject<
   return (
     <div ref={ref} aria-hidden className={cn("flex h-14 items-center justify-center gap-[5px]", className)}>
       {Array.from({ length: BARS }, (_, i) => (
-        <span key={i} className={cn("h-full w-[4px] origin-center rounded-full transition-colors", active ? "bg-primary" : "bg-blush")} style={{ transform: "scaleY(0.12)" }} />
+        <span key={i} className={cn("h-full w-[4px] origin-center rounded-full", !active && "bg-blush")} style={{ transform: "scaleY(0.12)", ...(active ? { background: `color-mix(in oklch, var(--brand) ${Math.round(100 - (Math.abs(i - (BARS - 1) / 2) / ((BARS - 1) / 2)) * 100)}%, var(--primary-glow))` } : {}) }} />
       ))}
     </div>
   );

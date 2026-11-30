@@ -16,15 +16,13 @@ const fmt = (ms: number) => {
 export function stateCopy(c: C): string {
   switch (c.phase) {
     case "requesting_permission":
-      return "Getting ready to listen…";
     case "recording":
       return "I'm listening…";
     case "transcribing":
-      return "Catching your words…";
     case "processing":
-      return "Taking that in…";
+      return "Responding…";
     case "speaking":
-      return c.playerState === "loading" ? "Finding my words…" : "Speaking — tap to interrupt";
+      return c.playerState === "loading" ? "Responding…" : "Speaking — tap to interrupt";
     case "paused":
       return "Paused";
     default:
@@ -35,14 +33,14 @@ export function stateCopy(c: C): string {
 /** The orb, waveform, timer and playback controls. */
 export function VoiceStage({ c, size, variant, onStart }: { c: C; size: "hero" | "lg" | "md"; variant?: "home"; onStart?: () => void }) {
   const home = variant === "home";
-  const recording = c.phase === "recording";
+  const recording = c.phase === "recording" || c.phase === "requesting_permission";
   const orbState = !c.voiceSupported
     ? "disabled"
     : recording
       ? "recording"
       : c.phase === "speaking"
         ? "speaking"
-        : c.phase === "processing" || c.phase === "transcribing" || c.phase === "requesting_permission"
+        : c.phase === "processing" || c.phase === "transcribing"
           ? "busy"
           : "rest";
   const startedThisPress = useRef(false);

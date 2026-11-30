@@ -53,6 +53,13 @@ export function VoiceOrb({
         </>
       ) : null}
       {state === "busy" ? <span className="shimmer-ring animate-shimmer pointer-events-none absolute -inset-2 rounded-full" aria-hidden /> : null}
+      {state === "recording" ? (
+        <>
+          <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/25 motion-reduce:hidden" />
+          <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/20 [animation-delay:600ms] motion-reduce:hidden" />
+          <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/15 [animation-delay:1200ms] motion-reduce:hidden" />
+        </>
+      ) : null}
       {state === "recording" && levelRef ? <LevelRing levelRef={levelRef} /> : null}
       <button
         type="button"
