@@ -9,16 +9,16 @@ const appButton = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground shadow-1 hover:bg-primary-glow active:bg-primary-pressed",
-        secondary: "border border-border-strong bg-card text-brand hover:bg-brand-soft",
+        secondary: "bg-brand-soft text-brand hover:bg-blush",
         tertiary: "text-brand underline-offset-4 hover:underline",
         ghost: "text-brand hover:bg-brand-soft",
         destructive: "bg-destructive text-destructive-foreground hover:opacity-90",
         icon: "text-brand hover:bg-brand-soft rounded-full",
       },
       size: {
-        sm: "h-9 rounded-md px-3 text-sm",
-        md: "h-11 rounded-md px-5 text-base",
-        lg: "h-14 rounded-md px-7 text-base",
+        sm: "h-10 rounded-full px-4 text-sm",
+        md: "h-12 rounded-full px-6 text-[15px]",
+        lg: "h-14 rounded-full px-8 text-base",
         icon: "size-11 rounded-full",
       },
     },

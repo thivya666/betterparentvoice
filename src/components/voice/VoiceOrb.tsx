@@ -26,8 +26,8 @@ export function VoiceOrb({
 }) {
   const downAt = useRef(0);
   const pressing = useRef(false);
-  const dims = { hero: "size-40", lg: "size-32", md: "size-[88px]" }[size];
-  const icon = { hero: "size-14", lg: "size-11", md: "size-8" }[size];
+  const dims = { hero: "size-40", lg: "size-32", md: "size-16" }[size];
+  const icon = { hero: "size-14", lg: "size-11", md: "size-6" }[size];
   const disabled = state === "disabled" || state === "busy";
 
   const down = (e: React.PointerEvent) => {
@@ -45,13 +45,14 @@ export function VoiceOrb({
 
   const core = (
     <div className="relative grid place-items-center">
-      {pearl ? null : <div className={cn("orb-glow pointer-events-none absolute -inset-16 rounded-full", state === "rest" && "animate-breathe")} />}
+      {pearl ? null : <div className={cn("orb-glow pointer-events-none absolute -inset-8 rounded-full", state === "rest" && "animate-breathe")} />}
       {state === "speaking" ? (
         <>
           <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/40" />
           <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/30 [animation-delay:600ms]" />
         </>
       ) : null}
+      {state === "busy" ? <span className="shimmer-ring animate-shimmer pointer-events-none absolute -inset-2 rounded-full" aria-hidden /> : null}
       {state === "recording" && levelRef ? <LevelRing levelRef={levelRef} /> : null}
       <button
         type="button"

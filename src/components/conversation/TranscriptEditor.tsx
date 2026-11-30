@@ -38,13 +38,13 @@ export function TranscriptEditor({
   const near = value.length > MAX_TRANSCRIPT - 100;
   return (
     <form
-      className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-1 sm:p-5"
+      className="animate-rise-in flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-2 sm:p-5"
       onSubmit={(e) => {
         e.preventDefault();
         onSend();
       }}
     >
-      <label htmlFor="transcript" className="text-sm font-semibold text-foreground">
+      <label htmlFor="transcript" className="font-display text-[15px] font-semibold text-foreground">
         {mode === "confirm" ? "Here's what I heard — fix anything I got wrong" : "What's happening?"}
       </label>
       <textarea
@@ -61,7 +61,7 @@ export function TranscriptEditor({
           }
         }}
         placeholder="e.g. My 3-year-old is screaming because we have to leave the park"
-        className="min-h-14 w-full resize-none rounded-sm border border-input bg-background-subtle px-3 py-2 text-base text-foreground outline-none focus:border-[1.5px] focus:border-brand"
+        className="min-h-14 w-full resize-none rounded-2xl border border-input bg-background-subtle px-4 py-3 text-[17px] leading-relaxed text-foreground outline-none focus:border-[1.5px] focus:border-brand"
       />
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>{isDemo ? "Demo: filled in with a sample situation" : mode === "confirm" ? "You can edit before sending" : "Press Enter to send"}</span>
@@ -76,10 +76,10 @@ export function TranscriptEditor({
             <Mic /> {mode === "confirm" ? "Record again" : "Speak instead"}
           </AppButton>
         ) : null}
-        <AppButton type="button" variant="ghost" onClick={onCancel}>Cancel</AppButton>
+        <button type="button" onClick={onCancel} className="ml-auto h-10 px-2 text-sm font-bold text-muted-foreground hover:text-brand">Cancel</button>
       </div>
       {mode === "confirm" ? (
-        <label className="flex items-center gap-2 pt-1 text-sm">
+        <label className="flex items-center gap-2 pt-1 text-xs text-muted-foreground">
           <Switch checked={autoSend} onCheckedChange={onAutoSend} />
           Skip this step next time (send what I hear straight away)
         </label>

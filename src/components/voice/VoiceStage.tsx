@@ -33,7 +33,7 @@ export function stateCopy(c: C): string {
 }
 
 /** The orb, waveform, timer and playback controls. */
-export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "md"; variant?: "home" }) {
+export function VoiceStage({ c, size, variant, onStart }: { c: C; size: "hero" | "lg" | "md"; variant?: "home"; onStart?: () => void }) {
   const home = variant === "home";
   const recording = c.phase === "recording";
   const orbState = !c.voiceSupported
@@ -48,7 +48,7 @@ export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "
   const startedThisPress = useRef(false);
 
   return (
-    <div className={home ? "flex flex-col items-center gap-[clamp(0.75rem,3dvh,1.75rem)]" : "flex flex-col items-center gap-6"}>
+    <div className={home ? "flex flex-col items-center gap-[clamp(0.75rem,3dvh,1.75rem)]" : "flex flex-col items-center gap-3"}>
       <VoiceOrb
         size={home ? "md" : size}
         pearl={home}
@@ -58,7 +58,8 @@ export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "
         onPressStart={() => {
           if (recording) return;
           startedThisPress.current = true;
-          void c.startRecording();
+          if (onStart) onStart();
+          else void c.startRecording();
         }}
         onPressEnd={(wasHold) => {
           if (startedThisPress.current) {
@@ -69,35 +70,37 @@ export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "
           if (recording) void c.stopRecording();
         }}
       />
-      <div className={home ? "flex flex-col items-center gap-1.5 text-center" : "flex min-h-24 flex-col items-center gap-2 text-center"}>
-        <p className={home ? "font-display text-lg font-bold text-foreground sm:text-[22px]" : "font-display text-lg font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Hold to talk" : stateCopy(c)}</p>
+      <div className={home ? "flex flex-col items-center gap-1.5 text-center" : "flex flex-col items-center gap-2 text-center"}>
+        <p className={home ? "font-display text-lg font-bold text-foreground sm:text-[22px]" : "font-display text-base font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Hold to talk" : stateCopy(c)}</p>
         {home && c.phase === "idle" ? (
           <p className="max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Tell me what's happening. I'll help you respond with calm.</p>
         ) : null}
         {recording ? (
           <>
-            <Waveform levelRef={c.levelRef} active />
-            <p className={c.elapsed >= WARN_RECORDING_MS ? "font-bold text-warning" : "text-sm text-muted-foreground"}>
-              {fmt(c.elapsed)} {c.elapsed >= WARN_RECORDING_MS ? `· stopping at ${fmt(MAX_RECORDING_MS)}` : ""}
-            </p>
+            <div className="flex items-center gap-3">
+              <Waveform levelRef={c.levelRef} active />
+              <p className={c.elapsed >= WARN_RECORDING_MS ? "text-sm font-bold text-warning tabular-nums" : "text-sm text-muted-foreground tabular-nums"}>
+                {fmt(c.elapsed)} {c.elapsed >= WARN_RECORDING_MS ? `· stops at ${fmt(MAX_RECORDING_MS)}` : ""}
+              </p>
+            </div>
             <div className="flex gap-2">
               <AppButton variant="ghost" size="sm" onClick={c.cancel}>Cancel</AppButton>
-              <AppButton variant="secondary" size="sm" onClick={() => void c.stopRecording()}>Done</AppButton>
+              <AppButton size="sm" onClick={() => void c.stopRecording()}>Done</AppButton>
             </div>
           </>
         ) : null}
         {c.phase === "speaking" || c.phase === "paused" ? (
-          <div className="flex items-center gap-1" role="group" aria-label="Voice playback">
+          <div className="flex items-center gap-2" role="group" aria-label="Voice playback">
             {c.phase === "paused" ? (
-              <AppButton variant="icon" size="icon" aria-label="Resume" onClick={c.resume}><Play /></AppButton>
+              <AppButton variant="secondary" size="icon" aria-label="Resume" onClick={c.resume}><Play /></AppButton>
             ) : (
-              <AppButton variant="icon" size="icon" aria-label="Pause" onClick={c.pause} disabled={c.playerState === "loading"}><Pause /></AppButton>
+              <AppButton variant="secondary" size="icon" aria-label="Pause" onClick={c.pause} disabled={c.playerState === "loading"}><Pause /></AppButton>
             )}
-            <AppButton variant="icon" size="icon" aria-label="Stop voice" onClick={c.stopVoice}><Square /></AppButton>
+            <AppButton variant="secondary" size="icon" aria-label="Stop voice" onClick={c.stopVoice}><Square /></AppButton>
           </div>
         ) : null}
         {c.phase === "ready" && c.hasReply ? (
-          <AppButton variant="tertiary" size="sm" onClick={c.replay}><Play /> Play reply again</AppButton>
+          <AppButton variant="secondary" size="sm" onClick={c.replay}><Play /> Play reply again</AppButton>
         ) : null}
       </div>
     </div>

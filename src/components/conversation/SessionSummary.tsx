@@ -11,11 +11,11 @@ export function summaryToText(s: Summary): string {
 export function SessionSummary({ summary, onOpenSafety }: { summary: Summary; onOpenSafety: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
-    <section aria-labelledby="summary-title" className="flex flex-col gap-5 rounded-lg bg-card p-5 shadow-1 sm:p-6">
-      <h2 id="summary-title" className="text-xl font-semibold">Your takeaway</h2>
+    <section aria-labelledby="summary-title" className="flex flex-col gap-5">
+      <h2 id="summary-title" className="text-lg font-semibold">Your takeaway</h2>
       <div className="flex flex-col gap-1">
         <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground" style={{ fontFamily: "var(--font-sans)" }}>Key suggestion</h3>
-        <p className="text-body-lg text-foreground">{summary.keySuggestion}</p>
+        <p className="text-body-lg text-body">{summary.keySuggestion}</p>
       </div>
       {summary.phrases.length ? (
         <div className="flex flex-col gap-2">

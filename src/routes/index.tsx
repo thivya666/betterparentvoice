@@ -7,10 +7,14 @@ import { TranscriptEditor } from "@/components/conversation/TranscriptEditor";
 import { Banner } from "@/components/feedback/Banner";
 import { SafetySheet } from "@/components/feedback/SafetySheet";
 import { AppButton } from "@/components/foundations/AppButton";
-import { BrandMark } from "@/components/foundations/BrandLogo";
 import { CompanionHeader } from "@/components/voice/CompanionHeader";
 import { VoiceStage } from "@/components/voice/VoiceStage";
+import { MicPermission } from "@/components/voice/MicPermission";
+import { WelcomeScreen } from "@/components/welcome/WelcomeScreen";
 import { useCompanion } from "@/hooks/use-companion";
+
+const WELCOMED_KEY = "bp-welcomed";
+const MIC_EXPLAINED_KEY = "bp-mic-explained";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +33,33 @@ export const Route = createFileRoute("/")({
 function Index() {
   const c = useCompanion();
   const [safetyOpen, setSafetyOpen] = useState(false);
+  const [welcome, setWelcome] = useState<"unknown" | "show" | "leaving" | "done">("unknown");
+  const [micAsk, setMicAsk] = useState(false);
+  const micGranted = useRef(false);
+
+  useEffect(() => {
+    setWelcome(localStorage.getItem(WELCOMED_KEY) ? "done" : "show");
+    if (localStorage.getItem(MIC_EXPLAINED_KEY)) micGranted.current = true;
+    void navigator.permissions?.query({ name: "microphone" as PermissionName }).then((p) => {
+      if (p.state === "granted") micGranted.current = true;
+    }).catch(() => {});
+  }, []);
+
+  const startWithPermission = () => {
+    if (micGranted.current || !c.voiceSupported) return void c.startRecording();
+    setMicAsk(true);
+  };
+  const allowMic = () => {
+    localStorage.setItem(MIC_EXPLAINED_KEY, "1");
+    micGranted.current = true;
+    setMicAsk(false);
+    void c.startRecording();
+  };
+  const startConversation = () => {
+    localStorage.setItem(WELCOMED_KEY, "1");
+    setWelcome("leaving");
+    setTimeout(() => setWelcome("done"), 450);
+  };
   const inConversation = c.turns.length > 0 || ["transcript_ready", "typing", "processing", "completed"].includes(c.phase);
 
   useEffect(() => {
@@ -37,6 +68,9 @@ function Index() {
       if (last?.role === "companion" && last.reply.safety) setSafetyOpen(true);
     }
   }, [c.turns]);
+
+  if (welcome === "unknown") return <div className="h-dvh bg-calm" />;
+  if (welcome !== "done") return <WelcomeScreen onStart={startConversation} leaving={welcome === "leaving"} />;
 
   return (
     <div className={inConversation ? "flex min-h-dvh flex-col bg-calm" : "flex h-screen h-dvh flex-col overflow-hidden bg-calm"}>
@@ -53,8 +87,9 @@ function Index() {
         </div>
       ) : null}
 
-      <main className="flex min-h-0 flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} /> : <HomeView c={c} />}</main>
+      <main className="flex min-h-0 flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} onStart={startWithPermission} /> : <HomeView c={c} onStart={startWithPermission} />}</main>
 
+      <MicPermission open={micAsk} onOpenChange={setMicAsk} onAllow={allowMic} onType={() => { setMicAsk(false); c.startTyping(); }} />
       <SafetySheet open={safetyOpen} onOpenChange={setSafetyOpen} settings={{ demoMode: c.demoMode, liveAvailable: c.liveAvailable === true, toggleDemo: c.toggleDemo, autoSend: c.autoSend, setAutoSend: c.setAutoSend }} />
     </div>
   );
@@ -74,11 +109,11 @@ function ErrorArea({ c }: { c: C }) {
           {k === "ai" ? <AppButton size="sm" onClick={() => void c.send(c.draft)}>Try again</AppButton> : null}
           {k === "ai" && c.liveAvailable ? <AppButton size="sm" variant="secondary" onClick={() => { c.toggleDemo(true); c.dismissError(); }}>Use demo replies</AppButton> : null}
           {k === "voice" ? <AppButton size="sm" onClick={c.replay}>Play again</AppButton> : null}
-          {["denied", "blocked", "no-mic", "failed", "too-short", "empty", "transcription"].includes(k) && c.voiceSupported ? (
+          {["failed", "too-short", "empty", "transcription"].includes(k) && c.voiceSupported ? (
             <AppButton size="sm" variant={c.canRetryTranscription ? "secondary" : "primary"} onClick={() => void c.startRecording()}>Record again</AppButton>
           ) : null}
-          {k !== "voice" && k !== "timeout" && k !== "summary" ? <AppButton size="sm" variant="secondary" onClick={c.startTyping}><Keyboard /> Type instead</AppButton> : null}
-          <AppButton size="sm" variant="ghost" onClick={c.dismissError}>Dismiss</AppButton>
+          {k !== "voice" && k !== "timeout" && k !== "summary" ? <AppButton size="sm" variant={["denied", "blocked", "unsupported", "no-mic"].includes(k) ? "primary" : "secondary"} onClick={c.startTyping}><Keyboard /> Type instead</AppButton> : null}
+          <button type="button" onClick={c.dismissError} className="h-10 px-2 text-sm font-bold text-muted-foreground hover:text-brand">Dismiss</button>
         </>
       }
     >
@@ -94,11 +129,11 @@ function headerStatus(phase: string, turns: number) {
   return turns ? "Here with you" : "Hi there";
 }
 
-function HomeView({ c }: { c: C }) {
+function HomeView({ c, onStart }: { c: C; onStart: () => void }) {
   return (
     <div className="mx-auto flex w-full max-w-[480px] min-h-0 flex-1 flex-col items-center px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[clamp(0.5rem,3dvh,2rem)] text-center">
-      <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[clamp(0.75rem,2.5dvh,1.5rem)]">
-        <VoiceStage c={c} size="md" variant="home" />
+      <section className="animate-rise-in flex min-h-0 flex-1 flex-col items-center justify-center gap-[clamp(0.75rem,2.5dvh,1.5rem)]">
+        <VoiceStage c={c} size="md" variant="home" onStart={onStart} />
         <div className="w-full"><ErrorArea c={c} /></div>
         {c.phase === "idle" ? (
           <div className="flex flex-col items-center gap-3">
@@ -115,11 +150,16 @@ function HomeView({ c }: { c: C }) {
   );
 }
 
-function ConversationView({ c, onSafety }: { c: C; onSafety: () => void }) {
+function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void; onStart: () => void }) {
   const endRef = useRef<HTMLDivElement>(null);
+  const lastTurn = c.turns[c.turns.length - 1];
   useEffect(() => {
+    if (lastTurn?.role === "companion" && c.phase !== "transcript_ready" && c.phase !== "typing") {
+      document.querySelector(`[data-turn="${lastTurn.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [c.turns.length, c.phase]);
+  }, [c.turns.length, c.phase, lastTurn]);
   const completed = c.phase === "completed";
   const editing = c.phase === "transcript_ready" || c.phase === "typing";
 
@@ -127,16 +167,13 @@ function ConversationView({ c, onSafety }: { c: C; onSafety: () => void }) {
     <div className="mx-auto grid w-full max-w-[1200px] flex-1 lg:grid-cols-[5fr_7fr] lg:gap-12 lg:px-12">
       {/* Voice stage: sticky left column on desktop, bottom bar on mobile */}
       <aside className="order-2 lg:order-1">
-        <div className="sticky bottom-0 z-10 flex flex-col items-center gap-3 border-t border-border bg-background/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 backdrop-blur lg:top-16 lg:h-[calc(100dvh-4rem)] lg:justify-center lg:border-0 lg:bg-transparent lg:pt-0">
+        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col lg:sticky items-center gap-2 rounded-t-3xl bg-card/90 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 shadow-2 backdrop-blur-md lg:rounded-none lg:shadow-none lg:top-16 lg:h-[calc(100dvh-4rem)] lg:justify-center lg:border-0 lg:bg-transparent lg:pt-0">
           {completed ? (
-            <div className="flex flex-col items-center gap-4 text-center">
-              <BrandMark className="size-16" />
-              <AppButton size="lg" onClick={c.reset}><RotateCcw /> Talk again</AppButton>
-            </div>
+            <AppButton size="lg" className="w-full max-w-[320px]" onClick={c.reset}><RotateCcw /> Talk again</AppButton>
           ) : (
             <>
-              <div className="lg:hidden"><VoiceStage c={c} size="md" /></div>
-              <div className="hidden lg:block"><VoiceStage c={c} size="lg" /></div>
+              <div className="lg:hidden"><VoiceStage c={c} size="md" onStart={onStart} /></div>
+              <div className="hidden lg:block"><VoiceStage c={c} size="lg" onStart={onStart} /></div>
               <div className="flex gap-2">
                 {!editing ? <AppButton variant="ghost" size="sm" onClick={c.startTyping}><Keyboard /> Type</AppButton> : null}
                 {c.turns.length > 0 ? <AppButton variant="ghost" size="sm" onClick={c.end}><PhoneOff /> End session</AppButton> : null}
@@ -146,7 +183,7 @@ function ConversationView({ c, onSafety }: { c: C; onSafety: () => void }) {
         </div>
       </aside>
 
-      <section className="order-1 flex flex-col gap-6 px-5 pb-8 pt-4 sm:px-8 lg:order-2 lg:max-w-[680px] lg:px-0 lg:py-10" aria-label="Conversation">
+      <section className="order-1 flex flex-col gap-6 px-5 pb-[240px] pt-5 lg:pb-10 sm:px-8 lg:order-2 lg:max-w-[680px] lg:px-0 lg:py-10" aria-label="Conversation">
         <ConversationTimeline
           turns={c.turns}
           pending={c.phase === "processing"}
@@ -176,9 +213,9 @@ function ConversationView({ c, onSafety }: { c: C; onSafety: () => void }) {
           />
         ) : null}
         {completed ? (
-          <div className="flex flex-col gap-5 border-t border-border pt-8">
-            <h2 className="text-2xl font-semibold sm:text-3xl">You paused and reached out. That matters.</h2>
-            <p className="text-body-lg">Whatever happens next, you're showing your child what it looks like to care, even when it's hard.</p>
+          <div className="animate-rise-in flex flex-col gap-4 border-t border-border pt-6">
+            <h2 className="text-xl font-semibold">You paused and reached out. That matters.</h2>
+            <p className="text-[15px] leading-relaxed text-body">Whatever happens next, you're showing your child what it looks like to care, even when it's hard.</p>
             {c.summary ? (
               <SessionSummary summary={c.summary} onOpenSafety={onSafety} />
             ) : c.turns.some((t) => t.role === "companion") ? (
