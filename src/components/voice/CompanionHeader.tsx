@@ -12,7 +12,7 @@ export function CompanionHeader({ status, onBack, onHelp, badge }: { status: str
         ) : null}
         <img src={avatar} alt="" width={40} height={40} className="size-9 sm:size-10 shrink-0 rounded-full object-cover ring-2 ring-card shadow-1" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-sm font-bold leading-tight text-foreground">Calm Companion</p>
+          <p className="font-sans text-sm font-bold leading-tight text-foreground">Calm Companion</p>
           <p className="truncate text-xs text-muted-foreground" aria-live="polite">
             {status}
             {badge ? <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{badge}</span> : null}
