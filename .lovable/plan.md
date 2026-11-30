@@ -1,4 +1,47 @@
-# Better Parent — Mobile Design Review and Proposed Changes
+# Better Parent — Design Review, Screen Inventory and Proposed Changes
+
+## Screen inventory and user journey
+
+```text
+[0 Welcome] --Start your conversation--> [A Voice Home] --hold mic--> [B Mic permission*]
+     |                                         |  (Type instead)              |
+  How it works (small sheet)                   v                              v (denied -> Type instead / how to allow)
+                                         [C Listening] --Done--> [D Transcript check] --Send--> [E Thinking]
+                                              ^  Cancel/Retry           Record again             |
+                                              |                                                  v
+                                   [G Follow-up: voice or text] <------------------------ [F Reply + spoken voice]
+                                              |                                      (interrupt by tapping orb)
+                                              v End session
+                                        [H Closing + optional summary] --Talk again--> [A Voice Home]
+Always available: Help sheet (helplines, privacy, settings); Safety reply; Offline / error banners
+* shown only the first time, or when access was blocked
+```
+
+| # | Screen | New or existing |
+|---|---|---|
+| 0 | Welcome / landing | New |
+| 0b | "How it works" small sheet (3 short steps, no new features) | New |
+| A | Voice Home | Existing, approved — light alignment only |
+| B | Microphone permission explainer + denied fallback | New screen (today only an error banner) |
+| C | Listening | Restyled |
+| D | Transcript check | Restyled |
+| E | Thinking | Restyled |
+| F | Reply + playback | Restyled |
+| G | Follow-up (voice dock + type) | Restyled |
+| H | Closing + summary | Restyled |
+| — | Help sheet, safety, errors, offline | Restyled |
+
+## New: 0 — Welcome screen
+- Shown on first opening only (remembered in this browser tab's storage; no account). Small "Back to welcome" is not needed.
+- Full-screen, no scrolling: soft blush-to-white canvas; a newly created premium illustration of a parent kneeling to hold a small child, painterly with soft shapes, in blush, soft pink, deep purple and coral-pink only (no cartoon faces, no brown).
+- "Better Parent" in Quicksand (28px), tagline exactly "Your Calm Companion for Stormy Moments." (17px), one welcome line: "Hard moments happen to every parent. I'm here to listen and help — never to judge."
+- Main button "Start your conversation" (filled deep purple pill, always visible above the fold); quiet text link "How it works".
+- Transition: illustration fades and the pearl mic grows in from the same centre point into Voice Home, so it feels like one place.
+
+## New: B — Microphone permission
+- Before the browser's own prompt, a short panel: why the mic is needed ("so I can hear you — your voice isn't stored"), button "Allow microphone", link "Type instead".
+- If denied/blocked: calm message with simple steps to re-allow, plus "Type instead" as the main action.
+
 
 Primary source: the latest case study (AI Voice Support, pages 10–13). Reference apps are used only for patterns, not visuals. Brand stays: blush pink, soft pink, deep purple, coral-pink, white, soft neutrals; Quicksand headings, Nunito body. No brown or terracotta. No new features.
 
