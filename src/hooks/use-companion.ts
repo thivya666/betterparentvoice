@@ -58,6 +58,7 @@ export function useCompanion() {
   const lastAudio = useRef<{ blob: Blob; mimeType: string } | null>(null);
   const demoIndex = useRef(0);
   const pendingSend = useRef<string | null>(null);
+  const sendToken = useRef(0);
 
   const recorder = useRecorder();
   const player = usePlayer(() => dispatch({ type: "PLAYBACK_DONE" }));
@@ -65,7 +66,7 @@ export function useCompanion() {
   useEffect(() => {
     setVoiceSupported(isRecordingSupported());
     setOnline(navigator.onLine);
-    setAutoSendState(true);
+    setAutoSendState(localStorage.getItem("bp:autoSend") !== "0");
     try {
       const s = localStorage.getItem("bp:lastSummary");
       if (s) setSummary(null);
@@ -130,15 +131,18 @@ export function useCompanion() {
       const slowTimer = window.setTimeout(() => setSlow(true), 8000);
       const timeoutTimer = window.setTimeout(() => setError(err("timeout")), 25000);
       const demo = demoMode;
+      const token = ++sendToken.current;
       try {
         const reply = demo ? demoReply(text) : await respondToParent({ data: { history: prior, message: text } });
         if (demo) await new Promise((r) => setTimeout(r, 900));
+        if (token !== sendToken.current) return;
         setTurns((t) => [...t, { id: nid(), role: "companion", reply, demo }]);
         setLastReply(reply);
         setError(null);
         dispatch({ type: "REPLIED", speak: true });
         void speak(reply.spoken, demo);
       } catch {
+        if (token !== sendToken.current) return;
         setDraft(text);
         setTurns((t) => t.slice(0, -1));
         setError(err("ai"));
@@ -235,8 +239,18 @@ export function useCompanion() {
   const cancel = useCallback(() => {
     recorder.cancel();
     setError(null);
+    if (phase === "processing") {
+      sendToken.current++;
+      setTurns((t) => {
+        const last = t[t.length - 1];
+        if (last?.role === "parent") setDraft(last.text);
+        return last?.role === "parent" ? t.slice(0, -1) : t;
+      });
+      dispatch({ type: "TYPE" });
+      return;
+    }
     dispatch({ type: "CANCEL" });
-  }, [recorder]);
+  }, [recorder, phase]);
 
   const startTyping = useCallback(() => {
     player.stop();

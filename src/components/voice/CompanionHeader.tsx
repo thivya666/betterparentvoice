@@ -18,7 +18,7 @@ export function CompanionHeader({ status, onBack, onHelp, badge }: { status: str
             {badge ? <span className="ml-2 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">{badge}</span> : null}
           </p>
         </div>
-        <button type="button" onClick={onHelp} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-blush px-3.5 text-[13px] font-bold text-brand shadow-1 transition hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button type="button" onClick={onHelp} className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-blush px-3.5 text-[13px] font-bold text-brand shadow-1 transition hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Get Help
         </button>
       </div>

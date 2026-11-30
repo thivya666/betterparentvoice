@@ -45,7 +45,7 @@ const T: Partial<Record<Phase, Partial<Record<Event["type"], Phase>>>> = {
   transcribing: { TRANSCRIBED: "transcript_ready", FAIL: "error", CANCEL: "idle" },
   transcript_ready: { SEND: "processing", START: "requesting_permission", CANCEL: "idle", TYPE: "typing" },
   typing: { SEND: "processing", CANCEL: "idle", START: "requesting_permission" },
-  processing: { FAIL: "error", CANCEL: "idle" },
+  processing: { FAIL: "error", CANCEL: "idle", TYPE: "typing" },
   speaking: { PAUSE: "paused", PLAYBACK_DONE: "ready", INTERRUPT: "requesting_permission", FAIL: "ready", TYPE: "typing", END: "completed" },
   paused: { RESUME: "speaking", PLAYBACK_DONE: "ready", INTERRUPT: "requesting_permission", TYPE: "typing", END: "completed" },
   error: { TYPE: "typing", CANCEL: "idle", START: "requesting_permission", SEND: "processing" },

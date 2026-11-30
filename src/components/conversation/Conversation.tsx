@@ -77,11 +77,11 @@ export function AIResponse({ reply, demo, compact, onPlayPhrase, onChip, onOpenS
       {!compact && reply.askAge && onChip ? (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Child's age">
           {["2", "3", "4", "5", "6+"].map((a) => (
-            <button key={a} type="button" onClick={() => onChip(`My child is ${a} years old.`)} className="h-10 min-w-10 rounded-full bg-card px-4 text-sm font-bold text-brand shadow-1 hover:bg-brand-soft">
+            <button key={a} type="button" onClick={() => onChip(`My child is ${a} years old.`)} className="h-11 min-w-11 rounded-full bg-card px-4 text-sm font-bold text-brand shadow-1 hover:bg-brand-soft">
               {a}
             </button>
           ))}
-          <button type="button" onClick={() => onChip("I'd rather not say their age.")} className="h-10 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-brand">
+          <button type="button" onClick={() => onChip("I'd rather not say their age.")} className="h-11 rounded-full px-3 text-sm font-semibold text-muted-foreground hover:text-brand">
             Skip
           </button>
         </div>
@@ -98,7 +98,7 @@ export function ProcessingIndicator({ slow }: { slow: boolean }) {
           <span key={i} className="animate-dot size-2 rounded-full bg-primary" style={{ animationDelay: `${i * 160}ms` }} />
         ))}
       </span>
-      <span>{slow ? "Still thinking — thanks for your patience…" : "Responding…"}</span>
+      {slow ? <span>Still thinking — thanks for your patience…</span> : <span className="sr-only">Responding</span>}
     </div>
   );
 }

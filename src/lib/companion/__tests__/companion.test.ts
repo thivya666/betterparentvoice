@@ -5,6 +5,12 @@ import { detectSafetyRisk } from "../safety";
 import { normalizeReply, normalizeSummary } from "../types";
 
 describe("state machine", () => {
+  it("lets the parent cancel while a reply is being prepared", () => {
+    expect(transition("processing", { type: "TYPE" })).toBe("typing");
+  });
+  it("lets the parent retry the microphone after denying it", () => {
+    expect(transition("error", { type: "START" })).toBe("requesting_permission");
+  });
   it("goes from recording through transcript confirmation to processing", () => {
     let p = transition("idle", { type: "START" });
     expect(p).toBe("requesting_permission");

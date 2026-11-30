@@ -89,6 +89,9 @@ export function VoiceStage({ c, size, variant, onStart }: { c: C; size: "hero" |
             </div>
           </>
         ) : null}
+        {c.phase === "processing" ? (
+          <button type="button" onClick={c.cancel} className="min-h-11 px-3 text-sm font-bold text-muted-foreground hover:text-brand">Cancel</button>
+        ) : null}
         {c.phase === "speaking" || c.phase === "paused" ? (
           <div className="flex items-center gap-2" role="group" aria-label="Voice playback">
             {c.phase === "paused" ? (

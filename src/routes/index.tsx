@@ -13,6 +13,7 @@ import { VoiceStage } from "@/components/voice/VoiceStage";
 import { MicPermission } from "@/components/voice/MicPermission";
 import { WelcomeScreen } from "@/components/welcome/WelcomeScreen";
 import { useCompanion } from "@/hooks/use-companion";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const WELCOMED_KEY = "bp-welcomed";
 const MIC_EXPLAINED_KEY = "bp-mic-explained";
@@ -36,6 +37,7 @@ function Index() {
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [welcome, setWelcome] = useState<"unknown" | "show" | "leaving" | "done">("unknown");
   const [micAsk, setMicAsk] = useState(false);
+  const [confirmNew, setConfirmNew] = useState(false);
   const micGranted = useRef(false);
 
   useEffect(() => {
@@ -79,7 +81,7 @@ function Index() {
       <CompanionHeader
         status={headerStatus(c.phase, c.turns.length)}
         badge={c.demoMode ? "Demo" : null}
-        {...(inConversation ? { onBack: c.reset } : {})}
+        {...(inConversation ? { onBack: () => (c.turns.length > 0 && c.phase !== "completed" ? setConfirmNew(true) : c.reset()) } : {})}
         onHelp={() => setSafetyOpen(true)}
       />
 
@@ -91,6 +93,18 @@ function Index() {
 
       <main className="relative z-[1] flex min-h-0 flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} onStart={startWithPermission} /> : <HomeView c={c} onStart={startWithPermission} />}</main>
 
+      <AlertDialog open={confirmNew} onOpenChange={setConfirmNew}>
+        <AlertDialogContent className="rounded-3xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Start a new conversation?</AlertDialogTitle>
+            <AlertDialogDescription>This conversation will be cleared from this screen.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="min-h-11 rounded-full">Keep talking</AlertDialogCancel>
+            <AlertDialogAction className="min-h-11 rounded-full" onClick={() => { setConfirmNew(false); c.reset(); }}>Start new</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <MicPermission open={micAsk} onOpenChange={setMicAsk} onAllow={allowMic} onType={() => { setMicAsk(false); c.startTyping(); }} />
       <SafetySheet open={safetyOpen} onOpenChange={setSafetyOpen} settings={{ demoMode: c.demoMode, liveAvailable: c.liveAvailable === true, toggleDemo: c.toggleDemo, autoSend: c.autoSend, setAutoSend: c.setAutoSend }} />
     </div>
@@ -114,8 +128,9 @@ function ErrorArea({ c }: { c: C }) {
           {["failed", "too-short", "empty", "transcription"].includes(k) && c.voiceSupported ? (
             <AppButton size="sm" variant={c.canRetryTranscription ? "secondary" : "primary"} onClick={() => void c.startRecording()}>Record again</AppButton>
           ) : null}
+          {["denied", "blocked"].includes(k) ? <AppButton size="sm" variant="secondary" onClick={() => void c.startRecording()}>Try the microphone again</AppButton> : null}
           {k !== "voice" && k !== "timeout" && k !== "summary" ? <AppButton size="sm" variant={["denied", "blocked", "unsupported", "no-mic"].includes(k) ? "primary" : "secondary"} onClick={c.startTyping}><Keyboard /> Type instead</AppButton> : null}
-          <button type="button" onClick={c.dismissError} className="h-10 px-2 text-sm font-bold text-muted-foreground hover:text-brand">Dismiss</button>
+          <button type="button" onClick={c.dismissError} className="min-h-11 px-3 text-sm font-bold text-muted-foreground hover:text-brand">Dismiss</button>
         </>
       }
     >
@@ -158,7 +173,7 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
   const endRef = useRef<HTMLDivElement>(null);
   const lastTurn = c.turns[c.turns.length - 1];
   useEffect(() => {
-    if (lastTurn?.role === "companion" && c.phase !== "transcript_ready" && c.phase !== "typing") {
+    if (lastTurn?.role === "companion" && c.phase !== "transcript_ready" && c.phase !== "typing" && c.phase !== "completed") {
       document.querySelector(`[data-turn="${lastTurn.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
@@ -194,7 +209,7 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
     <div className="mx-auto grid w-full max-w-[1200px] flex-1 lg:grid-cols-[5fr_7fr] lg:gap-12 lg:px-12">
       {/* Voice stage: sticky left column on desktop, bottom bar on mobile */}
       <aside className="sticky top-14 z-10 order-1 self-start sm:top-16 lg:top-16">
-        <div className="flex flex-col items-center gap-2 rounded-b-3xl bg-card/90 px-5 pb-3 pt-4 shadow-2 backdrop-blur-md lg:rounded-none lg:shadow-none lg:h-[calc(100dvh-4rem)] lg:justify-center lg:border-0 lg:bg-transparent lg:pt-0">
+        <div className="flex flex-col items-center gap-1.5 rounded-b-3xl bg-card/90 px-5 pb-2 pt-3 sm:gap-2 sm:pb-3 sm:pt-4 shadow-2 backdrop-blur-md lg:rounded-none lg:shadow-none lg:h-[calc(100dvh-4rem)] lg:justify-center lg:border-0 lg:bg-transparent lg:pt-0">
           {completed ? (
             <AppButton size="lg" className="w-full max-w-[320px]" onClick={c.reset}><RotateCcw /> Talk again</AppButton>
           ) : (
@@ -203,7 +218,7 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
               <div className="hidden lg:block"><VoiceStage c={c} size="lg" onStart={onStart} /></div>
               <div className="flex gap-2">
                 {!editing ? <AppButton variant="ghost" size="sm" onClick={c.startTyping}><Keyboard /> Type</AppButton> : null}
-                {c.turns.length > 0 ? <AppButton variant="ghost" size="sm" onClick={c.end}><PhoneOff /> End session</AppButton> : null}
+                {c.turns.some((t) => t.role === "companion") ? <AppButton variant="ghost" size="sm" onClick={c.end}><PhoneOff /> End session</AppButton> : null}
               </div>
             </>
           )}
