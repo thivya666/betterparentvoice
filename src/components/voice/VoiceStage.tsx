@@ -71,18 +71,20 @@ export function VoiceStage({ c, size, variant, onStart }: { c: C; size: "hero" |
         }}
       />
       <div className={home ? "flex flex-col items-center gap-1.5 text-center" : "flex flex-col items-center gap-2 text-center"}>
+        {recording ? (
+          <div className="flex items-center gap-3">
+            <Waveform levelRef={c.levelRef} active />
+            <p className={c.elapsed >= WARN_RECORDING_MS ? "text-sm font-bold text-warning tabular-nums" : "text-sm text-muted-foreground tabular-nums"}>
+              {fmt(c.elapsed)} {c.elapsed >= WARN_RECORDING_MS ? `· stops at ${fmt(MAX_RECORDING_MS)}` : ""}
+            </p>
+          </div>
+        ) : null}
         <p className={home ? "font-display text-lg font-bold text-foreground sm:text-[22px]" : "font-display text-base font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Hold to talk" : stateCopy(c)}</p>
         {home && c.phase === "idle" ? (
           <p className="max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Tell me what's happening. I'll help you respond with calm.</p>
         ) : null}
         {recording ? (
           <>
-            <div className="flex items-center gap-3">
-              <Waveform levelRef={c.levelRef} active />
-              <p className={c.elapsed >= WARN_RECORDING_MS ? "text-sm font-bold text-warning tabular-nums" : "text-sm text-muted-foreground tabular-nums"}>
-                {fmt(c.elapsed)} {c.elapsed >= WARN_RECORDING_MS ? `· stops at ${fmt(MAX_RECORDING_MS)}` : ""}
-              </p>
-            </div>
             <div className="flex gap-2">
               <AppButton variant="ghost" size="sm" onClick={c.cancel}>Cancel</AppButton>
               <AppButton size="sm" onClick={() => void c.stopRecording()}>Done</AppButton>

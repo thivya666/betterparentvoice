@@ -1,4 +1,5 @@
-import { ArrowLeft, Heart } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { HoldingHandsIcon } from "@/components/foundations/HoldingHandsIcon";
 import avatar from "@/assets/companion-avatar.jpg";
 
 export function CompanionHeader({ status, onBack, onHelp, badge }: { status: string; onBack?: () => void; onHelp: () => void; badge?: string | null }) {
@@ -19,7 +20,7 @@ export function CompanionHeader({ status, onBack, onHelp, badge }: { status: str
           </p>
         </div>
         <button type="button" onClick={onHelp} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card/80 pl-1 pr-3.5 text-[13px] font-bold text-foreground shadow-1 transition hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="grid size-6 place-items-center rounded-full bg-brand-soft"><Heart className="size-3.5 fill-primary text-primary" aria-hidden /></span> Help
+          <span className="grid size-6 place-items-center rounded-full bg-brand-soft"><HoldingHandsIcon className="size-4 text-brand" /></span> Help
         </button>
       </div>
     </header>

@@ -7,6 +7,7 @@ import { TranscriptEditor } from "@/components/conversation/TranscriptEditor";
 import { Banner } from "@/components/feedback/Banner";
 import { SafetySheet } from "@/components/feedback/SafetySheet";
 import { AppButton } from "@/components/foundations/AppButton";
+import { BlobBackdrop } from "@/components/foundations/BlobBackdrop";
 import { CompanionHeader } from "@/components/voice/CompanionHeader";
 import { VoiceStage } from "@/components/voice/VoiceStage";
 import { MicPermission } from "@/components/voice/MicPermission";
@@ -73,7 +74,8 @@ function Index() {
   if (welcome !== "done") return <WelcomeScreen onStart={startConversation} leaving={welcome === "leaving"} />;
 
   return (
-    <div className={inConversation ? "flex min-h-dvh flex-col bg-calm" : "flex h-screen h-dvh flex-col overflow-hidden bg-calm"}>
+    <div className={inConversation ? "relative isolate flex min-h-dvh flex-col bg-calm" : "relative isolate flex h-screen h-dvh flex-col overflow-hidden bg-calm"}>
+      <BlobBackdrop />
       <CompanionHeader
         status={headerStatus(c.phase, c.turns.length)}
         badge={c.demoMode ? "Demo" : null}
@@ -87,7 +89,7 @@ function Index() {
         </div>
       ) : null}
 
-      <main className="flex min-h-0 flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} onStart={startWithPermission} /> : <HomeView c={c} onStart={startWithPermission} />}</main>
+      <main className="relative z-[1] flex min-h-0 flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} onStart={startWithPermission} /> : <HomeView c={c} onStart={startWithPermission} />}</main>
 
       <MicPermission open={micAsk} onOpenChange={setMicAsk} onAllow={allowMic} onType={() => { setMicAsk(false); c.startTyping(); }} />
       <SafetySheet open={safetyOpen} onOpenChange={setSafetyOpen} settings={{ demoMode: c.demoMode, liveAvailable: c.liveAvailable === true, toggleDemo: c.toggleDemo, autoSend: c.autoSend, setAutoSend: c.setAutoSend }} />
@@ -130,10 +132,12 @@ function headerStatus(phase: string, turns: number) {
 }
 
 function HomeView({ c, onStart }: { c: C; onStart: () => void }) {
+  const active = c.phase === "recording" || c.phase === "transcribing" || c.phase === "requesting_permission";
   return (
     <div className="mx-auto flex w-full max-w-[480px] min-h-0 flex-1 flex-col items-center px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[clamp(0.5rem,3dvh,2rem)] text-center">
-      <section className="animate-rise-in flex min-h-0 flex-1 flex-col items-center justify-center gap-[clamp(0.75rem,2.5dvh,1.5rem)]">
+      <section className={`animate-rise-in flex min-h-0 w-full flex-1 flex-col items-center gap-[clamp(0.75rem,2.5dvh,1.5rem)] ${active ? "justify-start pt-[clamp(0.5rem,4dvh,2.5rem)]" : "justify-center"}`}>
         <VoiceStage c={c} size="md" variant="home" onStart={onStart} />
+        {active ? <LiveTranscriptSlot transcribing={c.phase === "transcribing"} /> : null}
         <div className="w-full"><ErrorArea c={c} /></div>
         {c.phase === "idle" ? (
           <div className="flex flex-col items-center gap-3">
@@ -145,6 +149,17 @@ function HomeView({ c, onStart }: { c: C; onStart: () => void }) {
       </section>
       <p className="mt-3 max-w-[40ch] shrink-0 text-[11px] leading-relaxed text-muted-foreground">
         Your voice is only used to understand you and isn't stored. Supportive guidance — not medical or psychological care.
+      </p>
+    </div>
+  );
+}
+
+function LiveTranscriptSlot({ transcribing }: { transcribing: boolean }) {
+  return (
+    <div className="w-full rounded-3xl bg-card/70 px-4 py-3 text-left shadow-1 backdrop-blur-sm" aria-live="polite">
+      <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Your words</p>
+      <p className="pt-1 text-[15px] leading-relaxed text-body">
+        {transcribing ? "Writing down what you said…" : "Speak freely. Your words will appear here to check before I reply."}
       </p>
     </div>
   );
@@ -162,6 +177,29 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
   }, [c.turns.length, c.phase, lastTurn]);
   const completed = c.phase === "completed";
   const editing = c.phase === "transcript_ready" || c.phase === "typing";
+
+  if (editing && c.turns.length === 0) {
+    return (
+      <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col items-center gap-4 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[clamp(0.5rem,3dvh,2rem)]">
+        <VoiceStage c={c} size="md" onStart={onStart} />
+        <div className="w-full"><ErrorArea c={c} /></div>
+        <div className="w-full">
+          <TranscriptEditor
+            mode={c.phase === "transcript_ready" ? "confirm" : "type"}
+            value={c.draft}
+            onChange={c.setDraft}
+            onSend={() => void c.send(c.draft)}
+            onRecordAgain={() => void c.startRecording()}
+            onCancel={c.cancel}
+            isDemo={c.draftIsDemo}
+            autoSend={c.autoSend}
+            onAutoSend={c.setAutoSend}
+            voiceSupported={c.voiceSupported}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-[1200px] flex-1 lg:grid-cols-[5fr_7fr] lg:gap-12 lg:px-12">

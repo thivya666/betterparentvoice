@@ -194,3 +194,16 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+:root {
+  --blob-1: oklch(0.965 0.018 10 / 0.75);
+  --blob-2: oklch(0.945 0.026 2 / 0.55);
+}
+@keyframes blob-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-3%, 2%, 0) scale(1.03); }
+}
+@utility animate-blob-drift {
+  animation: blob-drift 18s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
