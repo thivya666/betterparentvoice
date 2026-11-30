@@ -1,0 +1,2 @@
+export const SAFETY_RULES = `SAFETY (overrides everything)
+If a child may be injured or in danger, the parent fears they might hurt the child, the parent may harm themselves, or there is abuse or domestic violence: set safety true. Stay calm and kind. Prioritise immediate safety: put the child somewhere safe, step away, call the local emergency number (112 in India) if anyone is in danger, and reach a real person (Tele-MANAS 14416, Childline 1098 in India). Give no ordinary parenting tips in that reply; phrases may be empty.`;

@@ -1,0 +1,104 @@
+import { Mic, Square } from "lucide-react";
+import { useRef, type RefObject } from "react";
+import { cn } from "@/lib/utils";
+
+type OrbState = "rest" | "recording" | "speaking" | "busy" | "disabled";
+
+/**
+ * Push-to-talk orb. Hold to talk (release sends), or tap to toggle recording.
+ */
+export function VoiceOrb({
+  state,
+  size = "lg",
+  onPressStart,
+  onPressEnd,
+  levelRef,
+  label,
+}: {
+  state: OrbState;
+  size?: "hero" | "lg" | "md";
+  onPressStart: () => void;
+  onPressEnd: (wasHold: boolean) => void;
+  levelRef?: RefObject<number>;
+  label: string;
+}) {
+  const downAt = useRef(0);
+  const pressing = useRef(false);
+  const dims = { hero: "size-40", lg: "size-32", md: "size-[88px]" }[size];
+  const icon = { hero: "size-14", lg: "size-11", md: "size-8" }[size];
+  const disabled = state === "disabled" || state === "busy";
+
+  const down = (e: React.PointerEvent) => {
+    if (disabled || e.button !== 0) return;
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    pressing.current = true;
+    downAt.current = Date.now();
+    onPressStart();
+  };
+  const up = () => {
+    if (!pressing.current) return;
+    pressing.current = false;
+    onPressEnd(Date.now() - downAt.current > 450);
+  };
+
+  return (
+    <div className="relative grid place-items-center">
+      <div className={cn("orb-glow pointer-events-none absolute -inset-16 rounded-full", state === "rest" && "animate-breathe")} />
+      {state === "speaking" ? (
+        <>
+          <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/40" />
+          <span className="animate-ripple pointer-events-none absolute inset-0 rounded-full bg-primary-glow/30 [animation-delay:600ms]" />
+        </>
+      ) : null}
+      {state === "recording" && levelRef ? <LevelRing levelRef={levelRef} /> : null}
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={state === "recording"}
+        disabled={disabled}
+        onPointerDown={down}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onKeyDown={(e) => {
+          if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+            e.preventDefault();
+            onPressStart();
+            onPressEnd(false);
+          }
+        }}
+        onContextMenu={(e) => e.preventDefault()}
+        className={cn(
+          "relative grid touch-none select-none place-items-center rounded-full bg-primary text-primary-foreground shadow-orb transition-[transform,background-color] duration-200",
+          "hover:bg-primary-glow active:scale-[0.97] disabled:opacity-50",
+          state === "recording" && "scale-[1.06] bg-primary-pressed",
+          dims,
+        )}
+      >
+        {state === "recording" ? <Square className={cn(icon, "fill-current")} aria-hidden /> : <Mic className={icon} aria-hidden />}
+      </button>
+    </div>
+  );
+}
+
+function LevelRing({ levelRef }: { levelRef: RefObject<number> }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const loop = (el: HTMLSpanElement | null) => {
+    if (!el) return;
+    let raf = 0;
+    const tick = () => {
+      if (!el.isConnected) return cancelAnimationFrame(raf);
+      el.style.transform = `scale(${1.08 + (levelRef.current ?? 0) * 0.45})`;
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  };
+  return (
+    <span
+      ref={(el) => {
+        ref.current = el;
+        loop(el);
+      }}
+      className="pointer-events-none absolute inset-0 rounded-full border-4 border-primary-glow/60 transition-transform duration-75"
+    />
+  );
+}

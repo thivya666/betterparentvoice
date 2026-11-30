@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Voice flow is push-to-talk → transcribe → editable transcript → text reply → TTS, driven by the pure state machine in `src/lib/companion/machine.ts`; parents must be able to edit their words before sending, which a live realtime call cannot do.
+- AI instructions are split into independent modules (persona/recipe, knowledge foundation, safety rules) in `src/lib/companion/`; edit one without touching the others.
+- Demo mode must work without any secret and every demo reply must be labelled; live mode is used only when the server reports an AI key.
+- Conversation history lives only in the browser tab (no database, no accounts); the server is stateless.

@@ -1,0 +1,8 @@
+services:
+  better-parent:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      # Leave empty to run in demo mode.
+      - LOVABLE_API_KEY=${LOVABLE_API_KEY:-}
