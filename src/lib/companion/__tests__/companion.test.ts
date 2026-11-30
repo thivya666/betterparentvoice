@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { demoReply } from "../demo";
 import { transition } from "../machine";
 import { detectSafetyRisk } from "../safety";
-import { normalizeReply, normalizeSummary } from "../types";
+import { normalizeReply, normalizeSummary, replyToText } from "../types";
+import { buildConversationInput } from "../conversation-input";
 
 describe("state machine", () => {
   it("lets the parent cancel while a reply is being prepared", () => {
@@ -50,12 +51,44 @@ describe("safety check", () => {
 });
 
 describe("reply and summary size", () => {
-  it("keeps at most two suggestions and three phrases per reply", () => {
+  it("keeps at most two suggestions and two phrases per reply", () => {
     const r = normalizeReply({ acknowledgement: "a", suggestions: ["1", "2", "3"], phrases: ["a", "b", "c", "d"], followUp: "f", clarifyingQuestion: null, askAge: false, safety: false, spoken: "s" });
     expect(r.suggestions).toHaveLength(2);
-    expect(r.phrases).toHaveLength(3);
+    expect(r.phrases).toHaveLength(2);
   });
   it("keeps at most three phrases in the summary", () => {
     expect(normalizeSummary({ keySuggestion: "k", phrases: ["a", "b", "c", "d"], reflection: "r", safety: false }).phrases).toHaveLength(3);
+  });
+});
+
+describe("contextual parenting replies", () => {
+  const reply = { acknowledgement: "That sounds exhausting.", suggestions: ["Pause before you respond."], phrases: ["Bedtime is still bedtime."], followUp: "What happened next?", clarifyingQuestion: null, askAge: false, safety: false, spoken: "That sounds exhausting. Pause before you respond." };
+
+  it("preserves the child's age, previous guidance and real follow-up in order", () => {
+    expect(buildConversationInput([
+      { role: "parent", text: "My 3 year old is crying at bedtime." },
+      { role: "companion", text: replyToText(reply) },
+    ], "I tried that and she is still crying.")).toEqual([
+      { role: "user", content: "My 3 year old is crying at bedtime." },
+      { role: "assistant", content: replyToText(reply) },
+      { role: "user", content: "I tried that and she is still crying." },
+    ]);
+  });
+
+  it("uses only the age clarification when it is needed, not a second follow-up", () => {
+    const result = normalizeReply({ ...reply, askAge: true, clarifyingQuestion: "How old is your child?" });
+    expect(result.clarifyingQuestion).toBe("How old is your child?");
+    expect(result.followUp).toBe("");
+    expect(result.askAge).toBe(true);
+  });
+
+  it("does not repeat the same action or phrase across structured fields", () => {
+    const result = normalizeReply({ ...reply, suggestions: [" Pause before you respond. ", "Pause before you respond."], phrases: ["Pause before you respond.", "Bedtime is still bedtime.", "Bedtime is still bedtime."] });
+    expect(result.suggestions).toEqual(["Pause before you respond."]);
+    expect(result.phrases).toEqual(["Bedtime is still bedtime."]);
+  });
+
+  it("preserves a safety concern in follow-up context", () => {
+    expect(replyToText({ ...reply, safety: true })).toContain("[Safety concern raised in this turn.]");
   });
 });

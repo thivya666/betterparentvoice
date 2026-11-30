@@ -34,4 +34,5 @@ use the editor.
 - AI instructions are split into independent modules (persona/recipe, knowledge foundation, safety rules) in `src/lib/companion/`; edit one without touching the others.
 - Demo mode must work without any secret and every demo reply must be labelled; live mode is used only when the server reports an AI key.
 - Conversation history lives only in the browser tab (no database, no accounts); the server is stateless.
+- Build model input from ordered tab history through `buildConversationInput`; load assembled prompts inside server handlers so live turns retain context without shipping instructions to the browser.
 - Welcome screen and mic explainer are shown once, remembered by small flags in browser localStorage (not conversation data), so returning parents go straight to the voice home.
