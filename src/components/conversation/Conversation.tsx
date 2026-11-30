@@ -39,31 +39,33 @@ export function AIResponse({ reply, demo, compact, onPlayPhrase, onChip, onOpenS
   return (
     <article className="flex flex-col gap-4" aria-label="Better Parent's reply">
       {demo ? <span className="self-start rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand">Demo — sample reply, not live AI</span> : null}
-      <p className="text-body-lg text-body">{reply.acknowledgement}</p>
+      {reply.safety ? <p className="text-body-lg text-body">{reply.acknowledgement}</p> : null}
       {reply.safety ? (
         <button type="button" onClick={onOpenSafety} className="flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-left text-[15px] font-bold text-primary-foreground shadow-1 hover:bg-primary-glow">
           <LifeBuoy className="size-5 shrink-0" /> Talk to a real person now — see helpline numbers
         </button>
       ) : null}
-      {reply.phrases.length ? (
-        <section className="flex flex-col gap-2">
-          <h3 className={LABEL} style={{ fontFamily: "var(--font-sans)" }}>You could say</h3>
-          {reply.phrases.map((p) => (
-            <SuggestedPhrase key={p} text={p} {...(onPlayPhrase ? { onPlay: onPlayPhrase } : {})} />
-          ))}
-        </section>
-      ) : null}
-      {!short && reply.suggestions.length ? (
-        <section className="flex flex-col gap-2">
+      {reply.suggestions.length || reply.phrases.length ? (
+        <section className="flex flex-col gap-3">
           <h3 className={LABEL} style={{ fontFamily: "var(--font-sans)" }}>{reply.safety ? "Right now" : "Try this"}</h3>
-          <ul className="flex flex-col gap-1.5">
-            {reply.suggestions.slice(0, 3).map((s) => (
-              <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-body">
-                <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                {s}
-              </li>
-            ))}
-          </ul>
+          {!short && reply.suggestions.length ? (
+            <ul className="flex flex-col gap-1.5">
+              {reply.suggestions.slice(0, 3).map((s) => (
+                <li key={s} className="flex gap-3 text-[15px] leading-relaxed text-body">
+                  <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                  {s}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {reply.phrases.length ? (
+            <div className="flex flex-col gap-2 rounded-3xl bg-brand-soft/60 p-3">
+              <p className="px-1 text-[13px] font-bold text-brand">You could say</p>
+              {reply.phrases.map((p) => (
+                <SuggestedPhrase key={p} text={p} {...(onPlayPhrase ? { onPlay: onPlayPhrase } : {})} />
+              ))}
+            </div>
+          ) : null}
         </section>
       ) : null}
       {!short ? <p className="text-[15px] font-semibold text-brand">{reply.clarifyingQuestion ?? reply.followUp}</p> : null}
@@ -96,7 +98,7 @@ export function ProcessingIndicator({ slow }: { slow: boolean }) {
           <span key={i} className="animate-dot size-2 rounded-full bg-primary" style={{ animationDelay: `${i * 160}ms` }} />
         ))}
       </span>
-      <span>{slow ? "Still thinking — thanks for your patience…" : "Taking that in…"}</span>
+      <span>{slow ? "Still thinking — thanks for your patience…" : "Responding…"}</span>
     </div>
   );
 }
