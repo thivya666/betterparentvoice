@@ -48,7 +48,7 @@ export function useCompanion() {
   const [error, setError] = useState<CompanionError | null>(null);
   const [liveAvailable, setLiveAvailable] = useState<boolean | null>(null);
   const [demoMode, setDemoMode] = useState(false);
-  const [autoSend, setAutoSendState] = useState(false);
+  const [autoSend, setAutoSendState] = useState(true);
   const [slow, setSlow] = useState(false);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
@@ -65,7 +65,7 @@ export function useCompanion() {
   useEffect(() => {
     setVoiceSupported(isRecordingSupported());
     setOnline(navigator.onLine);
-    setAutoSendState(localStorage.getItem("bp:autoSend") === "1");
+    setAutoSendState(localStorage.getItem("bp:autoSend") !== "0");
     try {
       const s = localStorage.getItem("bp:lastSummary");
       if (s) setSummary(null);

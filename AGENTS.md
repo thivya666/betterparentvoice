@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Voice flow is push-to-talk → transcribe → editable transcript → text reply → TTS, driven by the pure state machine in `src/lib/companion/machine.ts`; parents must be able to edit their words before sending, which a live realtime call cannot do.
+- Voice flow is push-to-talk → transcribe → transcript → text reply → TTS, driven by the pure state machine in `src/lib/companion/machine.ts`; spoken words send automatically by default (the edit-before-send step stays available via a Help setting), keeping turns discrete for safety checks.
 - AI instructions are split into independent modules (persona/recipe, knowledge foundation, safety rules) in `src/lib/companion/`; edit one without touching the others.
 - Demo mode must work without any secret and every demo reply must be labelled; live mode is used only when the server reports an AI key.
 - Conversation history lives only in the browser tab (no database, no accounts); the server is stateless.

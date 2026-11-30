@@ -126,7 +126,7 @@ export function ConversationTimeline({
             <p className="pt-1 text-[15px] italic leading-relaxed text-body">“{t.text}”</p>
           </li>
         ) : (
-          <li key={t.id} data-turn={t.id} className={cn("scroll-mt-20", t.id === lastCompanion && "animate-rise-in")}>
+          <li key={t.id} data-turn={t.id} className={cn("scroll-mt-[300px] lg:scroll-mt-20", t.id === lastCompanion && "animate-rise-in")}>
             <AIResponse
               reply={t.reply}
               demo={t.demo}

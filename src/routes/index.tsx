@@ -204,8 +204,8 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
   return (
     <div className="mx-auto grid w-full max-w-[1200px] flex-1 lg:grid-cols-[5fr_7fr] lg:gap-12 lg:px-12">
       {/* Voice stage: sticky left column on desktop, bottom bar on mobile */}
-      <aside className="order-2 lg:order-1">
-        <div className="fixed inset-x-0 bottom-0 z-10 flex flex-col lg:sticky items-center gap-2 rounded-t-3xl bg-card/90 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 shadow-2 backdrop-blur-md lg:rounded-none lg:shadow-none lg:top-16 lg:h-[calc(100dvh-4rem)] lg:justify-center lg:border-0 lg:bg-transparent lg:pt-0">
+      <aside className="sticky top-14 z-10 order-1 self-start sm:top-16 lg:top-16">
+        <div className="flex flex-col items-center gap-2 rounded-b-3xl bg-card/90 px-5 pb-3 pt-4 shadow-2 backdrop-blur-md lg:rounded-none lg:shadow-none lg:h-[calc(100dvh-4rem)] lg:justify-center lg:border-0 lg:bg-transparent lg:pt-0">
           {completed ? (
             <AppButton size="lg" className="w-full max-w-[320px]" onClick={c.reset}><RotateCcw /> Talk again</AppButton>
           ) : (
@@ -221,7 +221,7 @@ function ConversationView({ c, onSafety, onStart }: { c: C; onSafety: () => void
         </div>
       </aside>
 
-      <section className="order-1 flex flex-col gap-6 px-5 pb-[240px] pt-5 lg:pb-10 sm:px-8 lg:order-2 lg:max-w-[680px] lg:px-0 lg:py-10" aria-label="Conversation">
+      <section className="order-2 flex flex-col gap-6 px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 lg:pb-10 sm:px-8 lg:order-2 lg:max-w-[680px] lg:px-0 lg:py-10" aria-label="Conversation">
         <ConversationTimeline
           turns={c.turns}
           pending={c.phase === "processing"}
