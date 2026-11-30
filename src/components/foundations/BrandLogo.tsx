@@ -17,7 +17,7 @@ export function BrandLogo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <BrandMark />
-      <span className="font-display text-xl font-bold text-foreground">Better Parent</span>
+      <span className="font-display text-lg font-bold text-foreground">Better Parent</span>
     </span>
   );
 }

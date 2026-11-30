@@ -70,7 +70,7 @@ export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "
         }}
       />
       <div className={home ? "flex flex-col items-center gap-1.5 text-center" : "flex min-h-24 flex-col items-center gap-2 text-center"}>
-        <p className={home ? "font-display text-xl font-bold text-foreground sm:text-2xl" : "font-display text-xl font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Hold to talk" : stateCopy(c)}</p>
+        <p className={home ? "font-display text-lg font-bold text-foreground sm:text-[22px]" : "font-display text-lg font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Hold to talk" : stateCopy(c)}</p>
         {home && c.phase === "idle" ? (
           <p className="max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Tell me what's happening. I'll help you respond with calm.</p>
         ) : null}

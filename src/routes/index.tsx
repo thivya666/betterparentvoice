@@ -10,10 +10,7 @@ import { AppButton } from "@/components/foundations/AppButton";
 import { BrandMark } from "@/components/foundations/BrandLogo";
 import { CompanionHeader } from "@/components/voice/CompanionHeader";
 import { VoiceStage } from "@/components/voice/VoiceStage";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
 import { useCompanion } from "@/hooks/use-companion";
-import { DEMO_SCENARIOS } from "@/lib/companion/demo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,7 +29,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   const c = useCompanion();
   const [safetyOpen, setSafetyOpen] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false);
   const inConversation = c.turns.length > 0 || ["transcript_ready", "typing", "processing", "completed"].includes(c.phase);
 
   useEffect(() => {
@@ -49,7 +45,6 @@ function Index() {
         badge={c.demoMode ? "Demo" : null}
         {...(inConversation ? { onBack: c.reset } : {})}
         onHelp={() => setSafetyOpen(true)}
-        onInfo={() => setInfoOpen(true)}
       />
 
       {!c.online ? (
@@ -60,32 +55,7 @@ function Index() {
 
       <main className="flex min-h-0 flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} /> : <HomeView c={c} />}</main>
 
-      <SafetySheet open={safetyOpen} onOpenChange={setSafetyOpen} />
-      <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
-        <DialogContent className="rounded-xl border-0 bg-card sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="font-display text-2xl text-foreground">About Better Parent</DialogTitle>
-            <DialogDescription className="text-body">
-              Better Parent offers supportive guidance, not medical or psychological care. It doesn't diagnose, and it's not a substitute for a paediatrician or therapist.
-            </DialogDescription>
-          </DialogHeader>
-          <ul className="flex flex-col gap-2 text-sm">
-            <li>• Your voice is only used to understand you and isn't stored.</li>
-            <li>• Your conversation stays in this browser tab and disappears when you close it.</li>
-          </ul>
-          <label className="flex items-center justify-between gap-3 rounded-lg bg-brand-soft px-4 py-3">
-            <span>
-              <span className="block font-bold text-foreground">Demo replies</span>
-              <span className="block text-sm text-muted-foreground">{c.liveAvailable ? "Use sample replies instead of live AI" : "Live AI isn't set up, so sample replies are used"}</span>
-            </span>
-            <Switch checked={c.demoMode} onCheckedChange={c.toggleDemo} disabled={!c.liveAvailable} />
-          </label>
-          <label className="flex items-center justify-between gap-3 rounded-lg bg-brand-soft px-4 py-3">
-            <span className="font-bold text-foreground">Send my words without checking</span>
-            <Switch checked={c.autoSend} onCheckedChange={c.setAutoSend} />
-          </label>
-        </DialogContent>
-      </Dialog>
+      <SafetySheet open={safetyOpen} onOpenChange={setSafetyOpen} settings={{ demoMode: c.demoMode, liveAvailable: c.liveAvailable === true, toggleDemo: c.toggleDemo, autoSend: c.autoSend, setAutoSend: c.setAutoSend }} />
     </div>
   );
 }
@@ -135,13 +105,6 @@ function HomeView({ c }: { c: C }) {
             <button type="button" onClick={c.startTyping} className="inline-flex items-center gap-2 text-sm font-bold text-brand underline-offset-4 hover:underline">
               <Keyboard className="size-4" /> Type instead
             </button>
-            <div className="flex flex-wrap justify-center gap-2" aria-label="Example moments">
-              {DEMO_SCENARIOS.slice(0, 2).map((s) => (
-                <button key={s.id} type="button" onClick={() => void c.send(s.prompt)} className="max-w-full truncate rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-body hover:bg-card">
-                  {s.prompt}
-                </button>
-              ))}
-            </div>
           </div>
         ) : null}
       </section>

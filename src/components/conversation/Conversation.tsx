@@ -7,7 +7,7 @@ export function SuggestedPhrase({ text, onPlay }: { text: string; onPlay?: (t: s
   const [copied, setCopied] = useState(false);
   return (
     <figure className="group flex items-start gap-3 rounded-lg bg-brand-soft px-4 py-3">
-      <blockquote className="flex-1 font-display text-lg font-semibold leading-snug text-foreground">“{text}”</blockquote>
+      <blockquote className="flex-1 font-display text-base font-semibold leading-snug text-foreground">“{text}”</blockquote>
       <div className="flex shrink-0 gap-1">
         {onPlay ? (
           <button type="button" onClick={() => onPlay(text)} aria-label={`Play phrase: ${text}`} className="grid size-9 place-items-center rounded-full text-brand hover:bg-card">

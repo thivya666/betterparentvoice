@@ -28,7 +28,7 @@ export function SessionSummary({ summary, onOpenSafety }: { summary: Summary; on
           <LifeBuoy /> Support and helplines
         </AppButton>
       ) : null}
-      <p className="font-display text-lg font-semibold italic text-brand">{summary.reflection}</p>
+      <p className="font-display text-base font-semibold italic text-brand">{summary.reflection}</p>
       <AppButton
         variant="tertiary"
         size="sm"
