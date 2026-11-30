@@ -43,7 +43,7 @@ function Index() {
   }, [c.turns]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-calm">
+    <div className={inConversation ? "flex min-h-dvh flex-col bg-calm" : "flex h-screen h-dvh flex-col overflow-hidden bg-calm"}>
       <CompanionHeader
         status={headerStatus(c.phase, c.turns.length)}
         badge={c.demoMode ? "Demo" : null}
@@ -58,7 +58,7 @@ function Index() {
         </div>
       ) : null}
 
-      <main className="flex flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} /> : <HomeView c={c} />}</main>
+      <main className="flex min-h-0 flex-1 flex-col">{inConversation ? <ConversationView c={c} onSafety={() => setSafetyOpen(true)} /> : <HomeView c={c} />}</main>
 
       <SafetySheet open={safetyOpen} onOpenChange={setSafetyOpen} />
       <Dialog open={infoOpen} onOpenChange={setInfoOpen}>
@@ -126,18 +126,18 @@ function headerStatus(phase: string, turns: number) {
 
 function HomeView({ c }: { c: C }) {
   return (
-    <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col items-center px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 text-center sm:pt-16">
-      <section className="flex flex-1 flex-col items-center justify-center gap-6">
+    <div className="mx-auto flex w-full max-w-[480px] min-h-0 flex-1 flex-col items-center px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[clamp(0.5rem,3dvh,2rem)] text-center">
+      <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[clamp(0.75rem,2.5dvh,1.5rem)]">
         <VoiceStage c={c} size="md" variant="home" />
         <div className="w-full"><ErrorArea c={c} /></div>
         {c.phase === "idle" ? (
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-3">
             <button type="button" onClick={c.startTyping} className="inline-flex items-center gap-2 text-sm font-bold text-brand underline-offset-4 hover:underline">
               <Keyboard className="size-4" /> Type instead
             </button>
             <div className="flex flex-wrap justify-center gap-2" aria-label="Example moments">
               {DEMO_SCENARIOS.slice(0, 2).map((s) => (
-                <button key={s.id} type="button" onClick={() => void c.send(s.prompt)} className="rounded-full border border-border bg-card/60 px-3.5 py-1.5 text-[13px] text-body hover:bg-card">
+                <button key={s.id} type="button" onClick={() => void c.send(s.prompt)} className="max-w-full truncate rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-body hover:bg-card">
                   {s.prompt}
                 </button>
               ))}
@@ -145,7 +145,7 @@ function HomeView({ c }: { c: C }) {
           </div>
         ) : null}
       </section>
-      <p className="mt-8 max-w-[38ch] text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 max-w-[40ch] shrink-0 text-[11px] leading-relaxed text-muted-foreground">
         Your voice is only used to understand you and isn't stored. Supportive guidance — not medical or psychological care.
       </p>
     </div>

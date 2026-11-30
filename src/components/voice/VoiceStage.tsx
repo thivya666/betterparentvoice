@@ -48,7 +48,7 @@ export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "
   const startedThisPress = useRef(false);
 
   return (
-    <div className={home ? "flex flex-col items-center gap-9" : "flex flex-col items-center gap-6"}>
+    <div className={home ? "flex flex-col items-center gap-[clamp(0.75rem,3dvh,1.75rem)]" : "flex flex-col items-center gap-6"}>
       <VoiceOrb
         size={home ? "md" : size}
         pearl={home}
@@ -69,10 +69,10 @@ export function VoiceStage({ c, size, variant }: { c: C; size: "hero" | "lg" | "
           if (recording) void c.stopRecording();
         }}
       />
-      <div className="flex min-h-24 flex-col items-center gap-2 text-center">
-        <p className={home ? "font-display text-[1.75rem] font-bold tracking-[-0.01em] text-foreground" : "font-display text-xl font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Tap and Speak" : stateCopy(c)}</p>
+      <div className={home ? "flex flex-col items-center gap-1.5 text-center" : "flex min-h-24 flex-col items-center gap-2 text-center"}>
+        <p className={home ? "font-display text-xl font-bold text-foreground sm:text-2xl" : "font-display text-xl font-semibold text-foreground"} aria-live="polite">{home && c.phase === "idle" ? "Hold to talk" : stateCopy(c)}</p>
         {home && c.phase === "idle" ? (
-          <p className="max-w-[30ch] text-base leading-relaxed text-muted-foreground">I'm here for you. Tell me what's happening, and I'll help you respond with calm and compassion.</p>
+          <p className="max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Tell me what's happening. I'll help you respond with calm.</p>
         ) : null}
         {recording ? (
           <>

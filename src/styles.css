@@ -118,10 +118,10 @@
   --muted-foreground: var(--neutral-500);
   --accent: var(--blush-200);
   --accent-foreground: var(--purple-900);
-  --destructive: oklch(0.53 0.17 25);  /* #C2393B */
+  --destructive: oklch(0.56 0.19 12);  /* coral-rose */
   --destructive-foreground: oklch(1 0 0);
   --success: oklch(0.56 0.1 165);
-  --warning: oklch(0.6 0.13 70);
+  --warning: oklch(0.58 0.18 24);
   --info: oklch(0.52 0.1 255);
   --border: oklch(0.82 0.08 6 / 60%);
   --border-strong: oklch(0.5 0.12 318 / 30%);

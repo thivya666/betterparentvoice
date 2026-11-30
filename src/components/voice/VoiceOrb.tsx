@@ -84,7 +84,7 @@ export function VoiceOrb({
   return (
     <div className="relative grid place-items-center">
     <div className="orb-glow pointer-events-none absolute -inset-20 rounded-full" />
-    <div className={cn("relative grid size-[208px] place-items-center rounded-full bg-pearl shadow-pearl transition-opacity duration-300 sm:size-[232px]", disabled && "opacity-80")}>
+    <div className={cn("relative grid size-[clamp(132px,28dvh,200px)] place-items-center rounded-full bg-pearl shadow-pearl transition-opacity duration-300", disabled && "opacity-80")}>
       {state === "rest" ? <span className="animate-breathe pointer-events-none absolute -inset-3 rounded-full border border-card/80" /> : null}
       {core}
     </div>
